@@ -1,0 +1,17 @@
+rules:
+  - id: python.yaml-load-unsafe
+    message: >-
+      使用 yaml.load() 未显式指定 SafeLoader 可能导致任意代码执行 (RCE)。
+      PyYAML < 6.0 默认 Loader 允许通过 YAML tag (如 !!python/object/apply:os.system)
+      实例化任意 Python 对象。修复建议：改用 yaml.safe_load() 或
+      yaml.load(data, Loader=yaml.SafeLoader)。
+    severity: ERROR
+    languages: [python]
+    patterns:
+      # 命中 yaml.load 的所有调用
+      - pattern: yaml.load(...)
+      # 排除显式使用 SafeLoader 的安全写法
+      - pattern-not: yaml.load(..., Loader=yaml.SafeLoader)
+      - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader)
+      # 排除参数固定字面量的场景（不是真实输入）
+      - pattern-not: yaml.load("...", ...)
